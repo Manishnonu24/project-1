@@ -10,13 +10,23 @@ interface Document {
   created_at: string;
 }
 
+interface AskResponse {
+  id: string;
+  question: string;
+  answer: string;
+  sourceDocId: string;
+  sourceDocName: string;
+  sourceSnippet: string;
+}
+
 interface Query {
   id: string;
   question: string;
   answer: string;
+  source_doc_id?: string;
   source_doc_name?: string;
   source_snippet?: string;
-  created_at: string;
+  created_at?: string;
 }
 
 interface HealthStatus {
@@ -43,7 +53,7 @@ const App: React.FC = () => {
   const [docContent, setDocContent] = useState("");
   const [question, setQuestion] = useState("");
   const [askLoading, setAskLoading] = useState(false);
-  const [lastAnswer, setLastAnswer] = useState<Query | null>(null);
+  const [lastAnswer, setLastAnswer] = useState<AskResponse | null>(null);
 
   useEffect(() => {
     loadDocuments();
@@ -56,10 +66,19 @@ const App: React.FC = () => {
 
   const checkHealth = async () => {
     try {
-      const response = await axios.get<HealthStatus>(`${API_URL}/health`);
+      const response = await axios.get<HealthStatus>(`${API_URL}/health`, {
+        timeout: 5000,
+      });
       setHealthStatus(response.data);
     } catch (err) {
       console.error("Health check failed:", err);
+      setHealthStatus({
+        status: "error",
+        backend: "unhealthy",
+        database: "disconnected",
+        llm: "disconnected",
+        timestamp: new Date().toISOString(),
+      });
     }
   };
 
@@ -67,11 +86,17 @@ const App: React.FC = () => {
     try {
       setLoading(true);
       const response = await axios.get<Document[]>(`${API_URL}/documents`);
-      setDocuments(response.data);
+      setDocuments(response.data || []);
       setError(null);
-    } catch (err) {
-      setError("Failed to load documents");
-      console.error(err);
+    } catch (err: any) {
+      console.error("Failed to load documents:", err);
+      setDocuments([]);
+      if (
+        err.response?.status !== 404 &&
+        err.message !== "Network Error"
+      ) {
+        setError("Failed to load documents. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -80,9 +105,10 @@ const App: React.FC = () => {
   const loadQueries = async () => {
     try {
       const response = await axios.get<Query[]>(`${API_URL}/queries`);
-      setQueries(response.data);
-    } catch (err) {
+      setQueries(response.data || []);
+    } catch (err: any) {
       console.error("Failed to load queries:", err);
+      setQueries([]);
     }
   };
 
@@ -103,12 +129,12 @@ const App: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      const formData = new URLSearchParams();
+      const formData = new FormData();
       formData.append("name", docName);
       formData.append("content", docContent);
 
-      await axios.post(`${API_URL}/documents`, formData.toString(), {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      await axios.post(`${API_URL}/documents`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       setSuccess("Document uploaded successfully!");
@@ -119,10 +145,11 @@ const App: React.FC = () => {
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       const message =
+        err.response?.data?.detail ||
         err.response?.data?.error ||
         err.message ||
         "Failed to upload document";
-      setError(message);
+      setError(typeof message === "string" ? message : "Failed to upload document");
     } finally {
       setLoading(false);
     }
@@ -138,8 +165,12 @@ const App: React.FC = () => {
       setSuccess("Document deleted successfully!");
       await loadDocuments();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err) {
-      setError("Failed to delete document");
+    } catch (err: any) {
+      const message =
+        err.response?.data?.detail ||
+        err.response?.data?.error ||
+        "Failed to delete document";
+      setError(typeof message === "string" ? message : "Failed to delete document");
     }
   };
 
@@ -161,7 +192,7 @@ const App: React.FC = () => {
       setError(null);
       setLastAnswer(null);
 
-      const response = await axios.post<Query>(`${API_URL}/ask`, {
+      const response = await axios.post<AskResponse>(`${API_URL}/ask`, {
         question: question.trim(),
       });
 
@@ -170,8 +201,11 @@ const App: React.FC = () => {
       await loadQueries();
     } catch (err: any) {
       const message =
-        err.response?.data?.error || err.message || "Failed to process question";
-      setError(message);
+        err.response?.data?.detail ||
+        err.response?.data?.error ||
+        err.message ||
+        "Failed to process question";
+      setError(typeof message === "string" ? message : "Failed to process question");
     } finally {
       setAskLoading(false);
     }
@@ -410,9 +444,14 @@ const App: React.FC = () => {
                   <div className="query-result">
                     <div className="question">Q: {lastAnswer.question}</div>
                     <div className="answer">{lastAnswer.answer}</div>
-                    {lastAnswer.source_doc_name && (
+                    {lastAnswer.sourceDocName && (
                       <div className="source">
-                        <strong>📖 Source:</strong> {lastAnswer.source_doc_name}
+                        <strong>📖 Source:</strong> {lastAnswer.sourceDocName}
+                        {lastAnswer.sourceSnippet && (
+                          <div style={{ marginTop: "8px", fontSize: "12px", fontStyle: "italic" }}>
+                            "{lastAnswer.sourceSnippet.substring(0, 100)}..."
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
