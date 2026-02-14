@@ -4,25 +4,48 @@ REM This script sets up the development environment
 
 echo 🚀 Setting up Knowledge Q&A App...
 
-REM Install backend dependencies
-echo 📦 Installing backend dependencies...
+REM Check Python
+python --version >nul 2>&1
+if errorlevel 1 (
+    echo ❌ Python is not installed or not in PATH
+    echo Please install Python 3.9+ from https://www.python.org/
+    pause
+    exit /b 1
+)
+
+REM Setup backend
+echo 📦 Setting up Python backend...
 cd backend
-call npm install
-copy .env.example .env
+if exist .env (
+    echo ⚠️  .env already exists
+) else (
+    copy .env.example .env
+)
+pip install -r requirements.txt
+echo ✅ Backend setup complete
 echo ⚠️  Please edit backend\.env and add your OPENAI_API_KEY
 cd ..
 
-REM Install frontend dependencies
+REM Setup frontend
 echo 📦 Installing frontend dependencies...
 cd frontend
-call npm install
-copy .env.example .env
+if exist node_modules (
+    echo Node modules already exist
+) else (
+    call npm install
+)
+if exist .env (
+    echo ⚠️  .env already exists
+) else (
+    copy .env.example .env
+)
 cd ..
 
 REM Install root dependencies
 echo 📦 Installing root dependencies...
 call npm install
 
+echo.
 echo ✅ Setup complete!
 echo.
 echo 📝 Next steps:

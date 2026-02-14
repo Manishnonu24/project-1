@@ -50,7 +50,8 @@ A modern web application that lets you upload documents and ask questions using 
 
 ## 📋 Prerequisites
 
-- **Node.js** 16+ and npm
+- **Python** 3.9+ and pip
+- **Node.js** 16+ and npm (for frontend only)
 - **OpenAI API Key** (get one at https://platform.openai.com/account/api-keys)
 
 ## 🚀 Quick Start
@@ -67,7 +68,7 @@ A modern web application that lets you upload documents and ask questions using 
    cd backend
    cp .env.example .env
    # Edit .env and add your OPENAI_API_KEY
-   npm install
+   pip install -r requirements.txt
    ```
 
 3. **Setup Frontend (in another terminal):**
@@ -130,18 +131,17 @@ Then open http://localhost:3000
 
 ```
 knowledge-qa-app/
-├── backend/              # Express.js + SQLite
-│   ├── src/
-│   │   └── server.ts     # Main API server
-│   ├── package.json
-│   └── tsconfig.json
+├── backend/              # FastAPI + SQLite
+│   ├── main.py           # Main API server
+│   ├── requirements.txt   # Python dependencies
+│   └── .env.example
 ├── frontend/             # React + TypeScript
 │   ├── src/
 │   │   ├── App.tsx       # Main app component
 │   │   └── index.css     # Styling
 │   └── package.json
 ├── docker-compose.yml
-├── Dockerfile
+├── Dockerfile.backend
 └── README.md
 ```
 
@@ -227,11 +227,11 @@ docker run -p 5000:5000 -p 3000:3000 knowledge-qa
 ## 🤖 Tech Stack
 
 - **Frontend**: React 18 + TypeScript + Axios
-- **Backend**: Express.js + TypeScript + Node.js
+- **Backend**: FastAPI + Python 3.9+
 - **Database**: SQLite 3
 - **AI**: OpenAI API (GPT-3.5-turbo)
 - **Styling**: Pure CSS (no dependencies)
-- **Runtime**: Node.js 16+
+- **Runtime**: Python + Node.js
 
 ## 🐛 Troubleshooting
 

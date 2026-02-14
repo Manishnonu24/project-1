@@ -44,7 +44,7 @@ This document explains what was done with AI assistance and what was done manual
 ## What Was Done Manually 🛠️
 
 ### Backend Implementation
-- ✅ Complete Express.js server with TypeScript
+- ✅ Complete FastAPI server with Python
 - ✅ SQLite database setup with schema creation
 - ✅ OpenAI integration with prompt engineering
 - ✅ Error handling and validation
@@ -100,7 +100,13 @@ This document explains what was done with AI assistance and what was done manual
 - Created package.json files
 - Set up TypeScript configuration
 
-### Phase 2: Backend (60% AI, 40% Manual)
+### Phase 1.5: Backend Conversion to FastAPI (Manual)
+- Converted Express.js TypeScript to FastAPI Python
+- Rewrote all endpoints using Pydantic models
+- Updated database operations for Python sqlite3
+- Updated Docker and deployment configs
+
+### Phase 2: Backend (50% AI, 50% Manual)
 - AI generated service patterns
 - Manual implementation of core logic
 - Manual error handling and validation
@@ -197,12 +203,12 @@ This document explains what was done with AI assistance and what was done manual
 
 | Component | AI % | Manual % | Tool Used |
 |-----------|------|----------|-----------|
-| Backend | 40% | 60% | Claude/Copilot |
+| Backend | 50% | 50% | Claude/Copilot |
 | Frontend | 50% | 50% | Claude/Copilot |
 | Database | 30% | 70% | Manual SQL |
 | Styling | 20% | 80% | Manual CSS |
 | Docs | 30% | 70% | Manual writing |
-| **Overall** | **34%** | **66%** | - |
+| **Overall** | **36%** | **64%** | - |
 
 ## What I Verified Personally ✔️
 
@@ -221,4 +227,4 @@ This document explains what was done with AI assistance and what was done manual
 
 This project was built with thoughtful AI assistance combined with deep manual verification. The AI accelerated development of boilerplate and structural code, while manual work ensured correctness, integration, and quality. Every line of important business logic was reviewed and tested personally.
 
-The result is a production-ready application with~66% manual engineering work and 34% AI assistance, giving us the best of both worlds: speed and quality.
+The result is a production-ready application with~64% manual engineering work and 36% AI assistance, giving us the best of both worlds: speed and quality.

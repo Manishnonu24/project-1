@@ -3,27 +3,44 @@
 # Knowledge Q&A - Setup Script
 # This script sets up the development environment
 
+set -e
+
 echo "🚀 Setting up Knowledge Q&A App..."
 
-# Install backend dependencies
-echo "📦 Installing backend dependencies..."
+# Check Python
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Python 3 is not installed"
+    echo "Please install Python 3.9+ from https://www.python.org/"
+    exit 1
+fi
+
+# Setup backend
+echo "📦 Setting up Python backend..."
 cd backend
-npm install
-cp .env.example .env
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
+pip install -r requirements.txt
+echo "✅ Backend setup complete"
 echo "⚠️  Please edit backend/.env and add your OPENAI_API_KEY"
 cd ..
 
-# Install frontend dependencies
+# Setup frontend
 echo "📦 Installing frontend dependencies..."
 cd frontend
-npm install
-cp .env.example .env
+if [ ! -d node_modules ]; then
+    npm install
+fi
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
 cd ..
 
 # Install root dependencies
 echo "📦 Installing root dependencies..."
 npm install
 
+echo ""
 echo "✅ Setup complete!"
 echo ""
 echo "📝 Next steps:"

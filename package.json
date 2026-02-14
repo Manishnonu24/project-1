@@ -3,15 +3,9 @@
   "version": "1.0.0",
   "description": "Private Knowledge Q&A Web App - Upload documents and ask questions with source attribution",
   "private": true,
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "build": "npm run build -w backend && npm run build -w frontend",
-    "start": "npm run start -w backend",
-    "test": "npm run test -w backend"
+    "dev": "concurrently \"npm run dev -w frontend\" \"python backend/main.py\"",
+    "start": "npm start -w frontend"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
