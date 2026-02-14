@@ -80,13 +80,23 @@ A modern web application that lets you upload documents and ask questions using 
 
 4. **Start Both (from root directory):**
    ```bash
-   npm install
    npm run dev
    ```
 
    This starts:
-   - Backend on http://localhost:5000
-   - Frontend on http://localhost:3000
+   - Backend on http://localhost:5000 (FastAPI with uvicorn)
+   - Frontend on http://localhost:3000 (React)
+
+   Or run separately:
+   ```bash
+   # Terminal 1: Backend
+   cd backend
+   python main.py
+
+   # Terminal 2: Frontend  
+   cd frontend
+   npm start
+   ```
 
 5. **Open in browser:**
    ```
